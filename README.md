@@ -240,3 +240,13 @@ Supported configuration options include:
 ## License
 
 This project is licensed under the MIT License. See the **LICENSE** file for details.
+
+---
+
+## How to interpret the distributed results
+
+**The worker/data-center topology is simulated in one Python process.** The repository models worker-local datasets, local training, parameter synchronization, and configurable network costs. It does not implement physical multi-machine execution, RPC, multiprocessing-based workers, or real network packet transfer. Reported latency, bandwidth, bytes, and topology costs are simulator outputs, not measurements from a deployed cluster.
+
+The metrics table above is explicitly the **centralized baseline**. Do not attribute those classification metrics to LocalSGD unless a corresponding LocalSGD experiment result is generated and reported separately. In particular, 99.936% accuracy must not be read in isolation: the reported 51.35% recall means the baseline misses a substantial fraction of positive fraud examples at that operating point. Threshold selection should be evaluated against the precision/recall and business-cost trade-off, and PR-AUC is especially relevant under class imbalance.
+
+The Docker image packages the API service; it does not turn the simulated training setup into a distributed cluster. Reproduce results using the same data split, configuration, seed, and threshold before comparing runs.
