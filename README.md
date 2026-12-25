@@ -1,6 +1,6 @@
 # Communication-Efficient Distributed Fraud Detection using LocalSGD
 
-A distributed machine learning system that simulates fraud detection across geographically distributed payment data centers using **LocalSGD**. The project evaluates the trade-off between **communication efficiency** and **model performance** by training local models independently and periodically synchronizing them through configurable communication rounds.
+A machine-learning experimentation project that models fraud detection across five logical payment-data shards using **LocalSGD**. Worker partitions and network behavior are simulated within one Python process; this is not a physical multi-machine deployment. The project evaluates the trade-off between **communication efficiency** and **model performance** by training local models independently and periodically synchronizing them through configurable communication rounds.
 
 ---
 
