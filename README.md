@@ -250,3 +250,38 @@ This project is licensed under the MIT License. See the **LICENSE** file for det
 The metrics table above is explicitly the **centralized baseline**. Do not attribute those classification metrics to LocalSGD unless a corresponding LocalSGD experiment result is generated and reported separately. In particular, 99.936% accuracy must not be read in isolation: the reported 51.35% recall means the baseline misses a substantial fraction of positive fraud examples at that operating point. Threshold selection should be evaluated against the precision/recall and business-cost trade-off, and PR-AUC is especially relevant under class imbalance.
 
 The Docker image packages the API service; it does not turn the simulated training setup into a distributed cluster. Reproduce results using the same data split, configuration, seed, and threshold before comparing runs.
+
+---
+
+## Visual workflow
+
+```mermaid
+flowchart TB
+    A(["Fraud transaction dataset"]) --> B["Prepare features and target"]
+    B --> C["Centralized baseline training"]
+    B --> D["Partition data across 5 logical workers"]
+    subgraph SIM["Single-process LocalSGD simulation"]
+      D --> E["Worker-local model updates"]
+      E --> F["Synchronization schedule K"]
+      F --> G["Network cost simulator<br/>Topology · latency · bandwidth"]
+      G --> H["Coordinator aggregates model parameters"]
+      H --> E
+    end
+    C --> I["Evaluate classification metrics"]
+    H --> J["Evaluate LocalSGD model"]
+    I --> K["Compare quality and communication trade-offs"]
+    J --> K
+    K --> L(["Reports · plots · API model serving"])
+    classDef data fill:#e8f1ff,stroke:#356ac3,color:#142b4d
+    classDef prep fill:#f1eaff,stroke:#7952b3,color:#30204b
+    classDef worker fill:#dff3f2,stroke:#278b86,color:#153d3a
+    classDef control fill:#fff2d9,stroke:#b7791f,color:#4a3210
+    classDef output fill:#e6f5ed,stroke:#27835a,color:#153d2b
+    class A data
+    class B,C,D prep
+    class E,H worker
+    class F,G control
+    class I,J,K,L output
+```
+
+The five workers and network topology are simulated inside one Python process. The published classification table is the centralized baseline, not an automatically attributable LocalSGD result.
